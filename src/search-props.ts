@@ -1,4 +1,5 @@
 // Copied from `comark/plugins/mermaid` (Comark 0.9.0), which Comark 0.10 removed.
+// Now lives in https://github.com/comarkdown/comark/blob/main/packages/comark-plugin-beautiful-mermaid/src/index.ts
 
 const bracketPairs: Record<string, string> = { '[': ']', '{': '}', '(': ')' }
 const quotePairs: Record<string, string> = { '\'': '\'', '"': '"', '`': '`' }
