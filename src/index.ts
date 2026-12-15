@@ -1,7 +1,7 @@
 import { defineComarkPlugin } from 'comark'
 import type { ComarkPluginFactory, ElementNode, MarkdownItPlugin } from 'comark'
 import type { NodeHandler } from 'comark/render'
-import { searchProps } from 'comark/plugins/mermaid'
+import { searchProps } from './search-props.ts'
 
 export { searchProps }
 
@@ -44,8 +44,10 @@ interface MarkdownLike {
 
 /**
  * markdown-it plugin that turns diagram code blocks into `pele` tokens.
- * Works like Comark's mermaid plugin: the token keeps the source in its
- * `content` attribute and renderer components draw it.
+ * The token keeps the source in its `content` attribute and renderer
+ * components draw it. It uses the type of a Comark block shorthand
+ * (`:component`), the only single token that every Comark version since 0.7
+ * turns into a node at any depth, including inside blockquotes and lists.
  */
 function markdownItPele(md: MarkdownLike, config: PeleConfig) {
   const languages = new Set(config.languages ?? DEFAULT_LANGUAGES)
@@ -70,7 +72,7 @@ function markdownItPele(md: MarkdownLike, config: PeleConfig) {
         }
       }
 
-      token.type = 'pele'
+      token.type = 'mdc_block_shorthand'
       token.tag = 'pele'
       for (const [key, value] of props) {
         token.attrJoin(key, value)

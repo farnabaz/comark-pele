@@ -2,7 +2,17 @@ import { parseMarkdown } from 'comark'
 import type { ElementNode } from 'comark'
 import { renderMarkdown } from 'comark/render'
 import { describe, expect, it } from 'vitest'
-import pele, { Pele } from '../src/index.ts'
+import pele, { Pele, searchProps } from '../src/index.ts'
+
+describe('searchProps', () => {
+  it('parses props and returns the index after the closing brace', () => {
+    expect(searchProps('{.w-[calc(100%_-_1rem)] #flow title="a b" data=[1, 2] open} rest')).toEqual({
+      props: [['class', 'w-[calc(100%_-_1rem)]'], ['id', 'flow'], ['title', 'a b'], ['data', '[1, 2]'], ['open', 'true']],
+      index: 59,
+    })
+    expect(searchProps('{{ binding }}')).toBeUndefined()
+  })
+})
 
 describe('pele plugin', () => {
   it('turns mermaid code blocks into pele nodes', async () => {
@@ -14,9 +24,11 @@ describe('pele plugin', () => {
   })
 
   it('also handles `pele` code blocks and nested blocks', async () => {
-    const tree = await parseMarkdown('> ```pele\n> pie\n> ```', { plugins: [pele()] })
+    const tree = await parseMarkdown('> ```pele\n> pie\n> ```\n\n- ```mermaid\n  pie\n  ```\n\n::div\n```pele\npie\n```\n::', { plugins: [pele()] })
     expect(tree.nodes).toEqual([
       ['blockquote', {}, ['pele', { language: 'pele', content: 'pie\n' }]],
+      ['ul', {}, ['li', {}, ['pele', { language: 'mermaid', content: 'pie\n' }]]],
+      ['div', {}, ['pele', { language: 'pele', content: 'pie\n' }]],
     ])
   })
 
